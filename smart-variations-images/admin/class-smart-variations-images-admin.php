@@ -86,11 +86,12 @@ class Smart_Variations_Images_Admin {
     public function enqueue_styles() {
         $screen = get_current_screen();
         if ( $screen->post_type == 'product' && $screen->base == 'post' || strpos( $screen->base, 'woosvi-options-settings' ) !== false ) {
+            $stylesheet = plugin_dir_path( __FILE__ ) . 'css/smart-variations-images-admin' . SMART_SCRIPT_DEBUG . '.css';
             wp_enqueue_style(
                 $this->plugin_name,
                 plugin_dir_url( __FILE__ ) . 'css/smart-variations-images-admin' . SMART_SCRIPT_DEBUG . '.css',
                 array(),
-                $this->version,
+                ( file_exists( $stylesheet ) ? (string) filemtime( $stylesheet ) : $this->version ),
                 'all'
             );
         }
@@ -381,7 +382,7 @@ class Smart_Variations_Images_Admin {
             'svi_variations' => array(
                 'label'    => __( 'SVI Variations Gallery', 'smart-variations-images' ),
                 'target'   => 'svi-images_tab_data',
-                'class'    => array('variations_tab', 'show_if_variable'),
+                'class'    => array('variations_tab', 'show_if_variable', 'svi_tab'),
                 'priority' => 61,
             ),
         );

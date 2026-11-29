@@ -400,6 +400,40 @@ class Wcsvfs_Admin
     }
 
     /**
+     * Whether the current attribute is rendered by the current swatches engine.
+     *
+     * Those attributes get their own preview column from SVI_Swatches; printing
+     * the legacy thumbnail too would duplicate it, and this callback returning
+     * null would replace that column with nothing.
+     *
+     * @param string $taxonomy Attribute taxonomy.
+     * @return bool
+     */
+    private function is_current_swatch_attribute($taxonomy): bool
+    {
+        $taxonomy = (string) $taxonomy;
+
+        if (0 !== strpos($taxonomy, 'pa_')) {
+            return false;
+        }
+
+        $attribute_id = (int) wc_attribute_taxonomy_id_by_name(substr($taxonomy, 3));
+
+        return $attribute_id > 0 && '' !== (string) get_option('svi_attribute_swatch_type_' . $attribute_id, '');
+    }
+
+    /**
+     * Taxonomy handled by the current request.
+     *
+     * @return string
+     */
+    private function requested_taxonomy(): string
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read only, to match the column to its attribute.
+        return isset($_REQUEST['taxonomy']) ? sanitize_text_field(wp_unslash($_REQUEST['taxonomy'])) : '';
+    }
+
+    /**
      * Add thumbnail column to column list
      *
      * @param array $columns
@@ -411,7 +445,11 @@ class Wcsvfs_Admin
         if ($columns) {
             $new_columns = array();
             $new_columns['cb'] = $columns['cb'];
-            $new_columns['thumb'] = '';
+
+            if (!$this->is_current_swatch_attribute($this->requested_taxonomy())) {
+                $new_columns['thumb'] = '';
+            }
+
             unset($columns['cb']);
 
             return array_merge($new_columns, $columns);
@@ -427,8 +465,13 @@ class Wcsvfs_Admin
      */
     public function add_attribute_column_content($columns, $column, $term_id)
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-        $taxonomy = isset($_REQUEST['taxonomy']) ? sanitize_text_field(wp_unslash($_REQUEST['taxonomy'])) : '';
+        $taxonomy = $this->requested_taxonomy();
+
+        // SVI_Swatches prints its own preview for these attributes.
+        if ($this->is_current_swatch_attribute($taxonomy)) {
+            return $columns;
+        }
+
         $attr = WC_SVFS()->get_tax_attribute($taxonomy);
         $value = get_term_meta($term_id, $attr->attribute_type, true);
 

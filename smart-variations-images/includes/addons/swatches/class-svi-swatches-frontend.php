@@ -201,9 +201,11 @@ class SVI_Swatches_Frontend
 		if ($show_cart) {
 			// JS fills the href with the chosen values: the button opens the
 			// product page, it does not add to the cart.
+			$html .= '<div class="svi-catalog-action">';
 			$html .= '<a href="#" class="button product_type_variable add_to_cart_button svi-catalog-add-to-cart" data-product_id="' . esc_attr($product->get_id()) . '">';
 			$html .= esc_html__('View product', 'woocommerce');
 			$html .= '</a>';
+			$html .= '</div>';
 		}
 
 		$html .= '</div>';

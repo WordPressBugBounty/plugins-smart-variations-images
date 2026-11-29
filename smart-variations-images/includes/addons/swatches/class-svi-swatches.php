@@ -37,6 +37,13 @@ class SVI_Swatches
 	private static array $auto_image_cache = [];
 
 	/**
+	 * Taxonomies whose term meta was already primed for the list table.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $term_meta_primed = [];
+
+	/**
 	 * Format hint used to detect our own export files.
 	 */
 	private const EXPORT_FORMAT = 'svi-swatches';
@@ -452,7 +459,7 @@ class SVI_Swatches
 		$suffix = defined('SCRIPT_DEBUG') && SCRIPT_DEBUG ? '' : '.min';
 		$url    = plugin_dir_url(__FILE__);
 		// Bump on every asset change so browsers pick the new file up.
-		$ver    = '1.3.14';
+		$ver    = '1.3.16';
 
 		wp_enqueue_style('svi-swatches', $url . 'public/assets/css/swatches' . $suffix . '.css', [], $ver);
 
@@ -858,13 +865,163 @@ class SVI_Swatches
 
 		foreach ($attributes as $attribute) {
 			$taxonomy = wc_attribute_taxonomy_name($attribute->attribute_name);
+			$type     = $this->get_attribute_swatch_type((int) $attribute->attribute_id);
 
 			add_action($taxonomy . '_add_form_fields', [$this, 'add_term_fields']);
 			add_action($taxonomy . '_edit_form_fields', [$this, 'edit_term_fields']);
 
 			add_action('created_' . $taxonomy, [$this, 'save_term_fields']);
 			add_action('edited_' . $taxonomy, [$this, 'save_term_fields']);
+
+			// Attributes that are not configured as swatches have no values to
+			// preview, so they keep the plain term list.
+			if ('' === $type) {
+				continue;
+			}
+
+			add_filter("manage_edit-{$taxonomy}_columns", [$this, 'add_term_swatch_column']);
+
+			// Priority 20: the legacy Wcsvfs_Admin callback sits on the same hook
+			// and returns null, which would replace this cell with an empty string.
+			add_filter(
+				"manage_{$taxonomy}_custom_column",
+				function ($content, $column, $term_id) use ($taxonomy, $type) {
+					return $this->render_term_swatch_column($content, $column, $term_id, $taxonomy, $type);
+				},
+				20,
+				3
+			);
 		}
+	}
+
+	/**
+	 * Insert the swatch column after the term name.
+	 *
+	 * @param array $columns Term list columns.
+	 * @return array
+	 */
+	public function add_term_swatch_column($columns)
+	{
+		if (!is_array($columns) || isset($columns['svi_swatch'])) {
+			return $columns;
+		}
+
+		$result = [];
+
+		foreach ($columns as $key => $label) {
+			$result[$key] = $label;
+
+			if ('name' === $key) {
+				$result['svi_swatch'] = __('Swatch', 'smart-variations-images');
+			}
+		}
+
+		if (!isset($result['svi_swatch'])) {
+			$result['svi_swatch'] = __('Swatch', 'smart-variations-images');
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Print the swatch preview of one term in the list table.
+	 *
+	 * @param string $content  Column content.
+	 * @param string $column   Column id.
+	 * @param int    $term_id  Term ID.
+	 * @param string $taxonomy Attribute taxonomy.
+	 * @param string $type     Swatch type configured for the attribute.
+	 * @return string
+	 */
+	public function render_term_swatch_column($content, $column, $term_id, $taxonomy = '', $type = '')
+	{
+		if ('svi_swatch' !== $column) {
+			return $content;
+		}
+
+		$this->prime_term_swatch_meta((int) $term_id, (string) $taxonomy);
+
+		$values  = SVI_Swatch_Values::get((int) $term_id);
+		$term    = get_term((int) $term_id);
+		$name    = $term && !is_wp_error($term) ? $term->name : '';
+		$label   = '' !== $values['label'] ? $values['label'] : $name;
+		$image   = (int) $values['image'];
+		$colors  = (array) $values['colors'];
+		$has_img = $image > 0;
+		$has_col = !empty($colors);
+
+		if ('image' === $type && $has_img) {
+			$url = wp_get_attachment_image_url($image, 'thumbnail');
+
+			if ($url) {
+				return sprintf(
+					'<img class="svi-term-swatch svi-term-swatch--image" src="%1$s" alt="%2$s" width="24" height="24" />',
+					esc_url($url),
+					esc_attr($label)
+				);
+			}
+		}
+
+		if (in_array($type, ['text', 'radio'], true)) {
+			return sprintf(
+				'<span class="svi-term-swatch svi-term-swatch--label" title="%1$s">%2$s</span>',
+				esc_attr($label),
+				esc_html('' !== $label ? $label : '—')
+			);
+		}
+
+		if ($has_col) {
+			return sprintf(
+				'<span class="svi-term-swatch" style="%1$s" title="%2$s"></span>',
+				esc_attr(SVI_Swatch_Values::build_color_css($colors)),
+				esc_attr(implode(' / ', $colors))
+			);
+		}
+
+		if ($has_img) {
+			$url = wp_get_attachment_image_url($image, 'thumbnail');
+
+			if ($url) {
+				return sprintf(
+					'<img class="svi-term-swatch svi-term-swatch--image" src="%1$s" alt="%2$s" width="24" height="24" />',
+					esc_url($url),
+					esc_attr($label)
+				);
+			}
+		}
+
+		return sprintf(
+			'<span class="svi-term-swatch svi-term-swatch--empty" title="%1$s">—</span>',
+			esc_attr__('No swatch value for this term yet', 'smart-variations-images')
+		);
+	}
+
+	/**
+	 * Prime the term meta of the rows on screen, so the column costs one query
+	 * instead of one per cell.
+	 *
+	 * @param int    $term_id  Current term ID.
+	 * @param string $taxonomy Attribute taxonomy.
+	 */
+	private function prime_term_swatch_meta(int $term_id, string $taxonomy): void
+	{
+		$key = '' === $taxonomy ? 'term' : $taxonomy;
+
+		if (isset($this->term_meta_primed[$key])) {
+			return;
+		}
+
+		$this->term_meta_primed[$key] = true;
+
+		$ids = [];
+
+		if (isset($GLOBALS['wp_list_table']->items) && is_array($GLOBALS['wp_list_table']->items)) {
+			foreach ($GLOBALS['wp_list_table']->items as $item) {
+				$ids[] = is_object($item) ? (int) $item->term_id : (int) $item;
+			}
+		}
+
+		SVI_Swatch_Values::prime($ids ? $ids : [$term_id]);
 	}
 
 	/**
@@ -1080,9 +1237,15 @@ class SVI_Swatches
 
 		wp_enqueue_style('wp-color-picker');
 
-		if ($is_settings) {
-			wp_enqueue_style('svi-swatches-admin', plugin_dir_url(__FILE__) . 'public/assets/css/swatches-admin' . SMART_SCRIPT_DEBUG . '.css', [], '1.3.7');
-		}
+		// The term list swatch column uses the same stylesheet as the rest of
+		// the swatches UI.
+		$swatches_admin_css = __DIR__ . '/public/assets/css/swatches-admin' . SMART_SCRIPT_DEBUG . '.css';
+		wp_enqueue_style(
+			'svi-swatches-admin',
+			plugin_dir_url(__FILE__) . 'public/assets/css/swatches-admin' . SMART_SCRIPT_DEBUG . '.css',
+			[],
+			file_exists($swatches_admin_css) ? (string) filemtime($swatches_admin_css) : '1.3.8'
+		);
 
 		wp_enqueue_media();
 		wp_enqueue_script('svi-swatches-admin', plugin_dir_url(__FILE__) . 'public/assets/js/admin-swatches' . SMART_SCRIPT_DEBUG . '.js', ['jquery', 'wp-color-picker'], '1.3.7', true);

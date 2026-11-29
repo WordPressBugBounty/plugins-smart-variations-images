@@ -2,51 +2,158 @@
  * SVI Swatches - product data panel.
  */
 
+/*
+ * Inset: Woo gives the panel 9px and the form-field labels a 12px gutter, so
+ * headings, tables and rows below all sit on that same 12px line.
+ */
+#svi_swatches_product_data {
+	padding-bottom: 6px;
+}
+
 #svi_swatches_product_data .svi-swatch-product-attribute {
-	margin-bottom: 18px;
-	padding-bottom: 14px;
-	border-bottom: 1px solid #e5e5e5;
+	margin: 0 12px;
+	padding: 14px 0 18px;
+	border-top: 1px solid #e8e8e8;
 }
 
 #svi_swatches_product_data .svi-swatch-product-attribute:last-child {
-	border-bottom: 0;
-	padding-bottom: 0;
-	margin-bottom: 0;
+	padding-bottom: 6px;
 }
 
 #svi_swatches_product_data h4 {
-	margin: 0 0 8px;
+	margin: 0 0 10px;
 	font-size: 13px;
 	line-height: 1.4;
+	color: #1d2327;
 }
 
-#svi_swatches_product_data h4 .svi-swatch-product-type {
+#svi_swatches_product_data h4 em {
+	font-style: normal;
+	font-weight: 400;
+	color: #646970;
+}
+
+#svi_swatches_product_data .svi-swatch-product-type {
 	font-weight: 400;
 	color: #666;
 }
 
+/* Swatch type row: label and select share the 12px line, no form-field gutter. */
+#svi_swatches_product_data .svi-swatch-type-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 12px;
+	font-size: 12px;
+	line-height: 24px;
+}
+
+#svi_swatches_product_data .svi-swatch-type-row label {
+	float: none;
+	width: auto;
+	min-width: 96px;
+	margin: 0;
+	padding: 0;
+	font-weight: 600;
+	color: #1d2327;
+	line-height: 24px;
+}
+
+#svi_swatches_product_data .svi-swatch-type-row select {
+	float: none;
+	margin: 0;
+	max-width: 280px;
+}
+
+#svi_swatches_product_data .svi-swatch-product-table-wrap {
+	max-width: 100%;
+	overflow-x: auto;
+	margin: 0;
+}
+
 #svi_swatches_product_data .svi-swatch-product-table {
-	border: 1px solid #e5e5e5;
+	border: 1px solid #e0e0e0;
+	border-collapse: separate;
+	border-spacing: 0;
 	box-shadow: none;
+	margin: 0;
+	min-width: 820px;
+	table-layout: fixed;
+	width: 100%;
+}
+
+#svi_swatches_product_data .svi-swatch-product-table th,
+#svi_swatches_product_data .svi-swatch-product-table td {
+	box-sizing: border-box;
+	vertical-align: middle;
+}
+
+/* The value cell holds the term name and its slug: clip those, not the cells
+ * that hold the colour picker, whose palette must be able to open. */
+#svi_swatches_product_data .svi-swatch-product-table td:first-child {
+	overflow: hidden;
 }
 
 #svi_swatches_product_data .svi-swatch-product-table th {
+	background: #f6f7f7;
+	border-bottom: 1px solid #e0e0e0;
+	color: #1d2327;
 	font-size: 12px;
 	font-weight: 600;
+	padding: 9px 10px;
+	text-align: left;
 }
 
 #svi_swatches_product_data .svi-swatch-product-table td {
-	vertical-align: middle;
-	padding: 6px 8px;
+	padding: 8px 10px;
+}
+
+#svi_swatches_product_data .svi-swatch-product-table th:first-child,
+#svi_swatches_product_data .svi-swatch-product-table td:first-child {
+	width: 12%;
+}
+
+#svi_swatches_product_data .svi-swatch-product-table th:nth-child(7),
+#svi_swatches_product_data .svi-swatch-product-table td:nth-child(7) {
+	width: 18%;
+}
+
+#svi_swatches_product_data .svi-swatch-product-table th:nth-child(2),
+#svi_swatches_product_data .svi-swatch-product-table td:nth-child(2),
+#svi_swatches_product_data .svi-swatch-product-table th:nth-child(3),
+#svi_swatches_product_data .svi-swatch-product-table td:nth-child(3),
+#svi_swatches_product_data .svi-swatch-product-table th:nth-child(4),
+#svi_swatches_product_data .svi-swatch-product-table td:nth-child(4),
+#svi_swatches_product_data .svi-swatch-product-table th:nth-child(5),
+#svi_swatches_product_data .svi-swatch-product-table td:nth-child(5) {
+	width: 11%;
+}
+
+#svi_swatches_product_data .svi-swatch-product-table th:nth-child(6),
+#svi_swatches_product_data .svi-swatch-product-table td:nth-child(6) {
+	width: 26%;
 }
 
 #svi_swatches_product_data .svi-swatch-product-table input[type="text"] {
 	width: 100%;
-	min-width: 90px;
+	min-width: 0;
+	margin: 0;
+	float: none;
+	box-sizing: border-box;
+}
+
+#svi_swatches_product_data .svi-swatch-product-table td>code {
+	display: inline-block;
+	margin-top: 2px;
+	color: #646970;
+	font-size: 11px;
+	line-height: 1.4;
 }
 
 #svi_swatches_product_data .svi-swatch-color-field {
 	font-family: Menlo, Consolas, monospace;
+	font-size: 12px;
+	line-height: 1.4;
 	text-transform: lowercase;
 }
 
@@ -54,7 +161,12 @@
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
+}
+
+#svi_swatches_product_data .svi-swatch-image-cell .button {
+	margin: 0;
+	padding: 0 8px;
 }
 
 #svi_swatches_product_data .svi-swatch-image-preview {
@@ -142,10 +254,18 @@ body.svi-swatches-off #tab-swatches_import {
 	display: none !important;
 }
 
-/* Four colour columns, image and label: scroll instead of overflowing the panel. */
+/* Four colour columns, image and label: scroll instead of overflowing the panel,
+ * but only when the table cannot fit. A scroll container clips the palette the
+ * colour picker opens, so it stays out of the way on normal screens. */
 #svi_swatches_product_data .svi-swatch-product-table-wrap {
 	max-width: 100%;
-	overflow-x: auto;
+	overflow: visible;
+}
+
+@media only screen and (max-width: 1000px) {
+	#svi_swatches_product_data .svi-swatch-product-table-wrap {
+		overflow-x: auto;
+	}
 }
 
 /* Compact colour pickers: the swatch button keeps its text for screen readers only. */
@@ -161,4 +281,50 @@ body.svi-swatches-off #tab-swatches_import {
 	overflow: hidden;
 	clip: rect(0 0 0 0);
 	white-space: nowrap;
+}
+
+/**
+ * Attribute terms list: swatch preview column.
+ */
+.column-svi_swatch {
+	width: 64px;
+}
+
+.svi-term-swatch {
+	background-color: #f0f0f1;
+	background-position: center;
+	background-size: cover;
+	border: 1px solid rgba(0, 0, 0, .15);
+	border-radius: 3px;
+	box-sizing: border-box;
+	display: inline-block;
+	height: 24px;
+	vertical-align: middle;
+	width: 24px;
+}
+
+.svi-term-swatch--image {
+	object-fit: cover;
+}
+
+.svi-term-swatch--label {
+	background-color: #fff;
+	color: #1d2327;
+	font-size: 11px;
+	line-height: 22px;
+	max-width: 96px;
+	padding: 0 6px;
+	text-align: center;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	width: auto;
+}
+
+.svi-term-swatch--empty {
+	background-color: transparent;
+	border-style: dashed;
+	color: #8c8f97;
+	font-size: 12px;
+	line-height: 22px;
+	text-align: center;
 }

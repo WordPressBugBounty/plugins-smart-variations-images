@@ -5,7 +5,7 @@ Requires at least: 6.0
 Tested up to: 7.2
 WC requires at least: 8.2
 WC tested up to: 11.3.0
-Stable tag: 5.3.15
+Stable tag: 5.3.18
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -247,6 +247,19 @@ After a minor or major update (5.3 to 5.4, for example), each user sees one dism
 8. The Swatches settings tab. Shape, size, border and colors come first; tooltips, out-of-stock behavior, catalog and filter options follow on the same tab.
 
 == Changelog ==
+
+= 5.3.18 =
+* Fix: with "Trigger on Thumbnail click" and "Keep visible" both on, picking a colour worked twice and then stopped - the selection jumped back to the previous colour and stayed there until the page was reloaded, and clearing the attribute did not help. Keeping the thumbnails in sync clicks a thumbnail on your behalf, and that click was read as a shopper choice, so the two settings undid each other. Our own clicks no longer change the variation; real thumbnail clicks still do.
+* Fix: radio swatches put the attribute label on its own line with the options underneath at full width. Themes that give the label cell most of the row (Divi gives it 59%) were squeezing the list into the right-hand column: a product with 76 colours showed them in a 156px column, pushed away from their label. Colour, image and text swatches keep the label beside the values.
+
+= 5.3.17 =
+* Tested on WordPress 7.2 (RC3): the settings screens, the setup wizard, the product gallery panel, the media picker (including the new client-side image processing), the catalog swatches on block themes, the ProductGroup markup, the variation feeds and the REST gallery endpoint all behave as on 7.1, and Plugin Check reports no errors. None of the APIs that change in PHP 8.6 (spl_object_hash, stream wrappers, the GD image flip, the TrueType MIME type) are used by the plugin.
+* Fix: the video dialog on the product edit screen closes through .on()/off() instead of the deprecated .bind(), which jQuery 4 removes; WordPress 7.2 ships jQuery Migrate 3.6, which reports it. Opening the dialog more than once no longer stacks a second click handler on the overlay.
+* Fix: POST /wp-json/wc/svi/<id> without a data parameter returned a 500 and wrote PHP warnings on an undefined array key and a null passed to json_decode(). It now answers 400 "The gallery data is missing." (or "not valid JSON") and an entry without images is skipped instead of warning.
+
+= 5.3.16 =
+* Fix: on block themes the card swatches were inserted inside the card's own nested list, so they showed up in the middle of it, and the "View product" link inherited each theme's full-width button style, leaving two competing buttons per card. The swatches now close the card, and the link is a compact secondary action on its own row, the same size and alignment on Divi, Flatsome, Storefront, Twenty Twenty-Four and Twenty Twenty-Five.
+
 
 = 5.3.15 =
 * Fix: catalog swatches now appear on block themes too. The shop loop hook they were printed from never fires there, so Twenty Twenty-Four, Twenty Twenty-Five and any theme using the Product Collection block showed plain cards. The same markup is now appended to every collection item, with the same hover, click, picked-image and "View product" behaviour as classic themes.

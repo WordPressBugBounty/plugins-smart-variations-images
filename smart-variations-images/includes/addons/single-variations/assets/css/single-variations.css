@@ -39,6 +39,26 @@
 	opacity: .7;
 }
 
+/* Product data panel (Variations as products), aligned with the swatches panel. */
+#svi_sv_product_data {
+	padding-bottom: 6px;
+}
+
+#svi_sv_product_data .svi-sv-status label {
+	color: #1d2327;
+	font-weight: 600;
+	line-height: 24px;
+}
+
+#svi_sv_product_data .svi-sv-status .description {
+	clear: none;
+	color: #50575e;
+	display: inline;
+	font-size: 12px;
+	line-height: 24px;
+	margin-left: 7px;
+}
+
 /* Settings hint under the feature switch. */
 .svi-sv-pro-hint {
 	margin: 8px 0 0;

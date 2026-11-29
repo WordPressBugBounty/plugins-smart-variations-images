@@ -339,7 +339,7 @@
       },
       open: function onOpen() {
         $("body").addClass("svi-dialog-open");
-        $(".ui-widget-overlay").bind("click", () => {
+        $(".ui-widget-overlay").off("click.sviOverlay").on("click.sviOverlay", () => {
           $(SELECTOR.videoDialog).dialog("close");
         });
       }

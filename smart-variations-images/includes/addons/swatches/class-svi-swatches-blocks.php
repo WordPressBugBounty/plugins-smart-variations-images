@@ -11,7 +11,7 @@
  * the same function the classic loop uses, so both paths stay identical.
  *
  * @package Smart_Variations_Images\Addons\Swatches
- * @since   5.3.15
+ * @since   5.3.16
  */
 
 if (!defined('ABSPATH')) {
@@ -67,41 +67,87 @@ if (!class_exists('SVI_Swatches_Blocks')) {
 				return $html;
 			}
 
-			if (!preg_match_all('#<li\b[^>]*data-wp-key="product-item-(\d+)"[^>]*>.*?</li>#s', $html, $items, PREG_SET_ORDER)) {
-				return $html;
-			}
-
 			self::$running = true;
 
-			foreach ($items as $item) {
+			$offset = 0;
+
+			// Walk the items from the start so an insertion never shifts the
+			// offsets of the items still to visit.
+			while (preg_match('#<li\b[^>]*data-wp-key="product-item-(\d+)"[^>]*>#i', $html, $open, PREG_OFFSET_CAPTURE, $offset)) {
+				$product_id = (int) $open[1][0];
+				$item_start = (int) $open[0][1];
+				$close      = self::item_end($html, $item_start + strlen($open[0][0]));
+
+				if (false === $close) {
+					break;
+				}
+
+				$item = substr($html, $item_start, $close - $item_start);
+
 				// WooCommerce can hand the same list through render_block more
 				// than once (initial render and interactivity pass); never stack
 				// two swatch blocks on one card.
-				if (false !== strpos($item[0], 'svi-catalog-swatches')) {
+				if (false !== strpos($item, 'svi-catalog-swatches')) {
+					$offset = $close;
 					continue;
 				}
 
-				$product_id = (int) $item[1];
-				$product    = $product_id > 0 ? wc_get_product($product_id) : false;
+				$product  = $product_id > 0 ? wc_get_product($product_id) : false;
+				$swatches = $product instanceof WC_Product ? SVI_Swatches_Frontend::catalog_swatches_html($product) : '';
 
-				if (!$product instanceof WC_Product) {
+				if ('' !== $swatches) {
+					$html   = substr_replace($html, $swatches, $close, 0);
+					$offset = $close + strlen($swatches);
 					continue;
 				}
 
-				$swatches = SVI_Swatches_Frontend::catalog_swatches_html($product);
-
-				if ('' === $swatches) {
-					continue;
-				}
-
-				$replacement = substr($item[0], 0, -strlen('</li>')) . $swatches . '</li>';
-
-				$html = str_replace($item[0], $replacement, $html);
+				$offset = $close;
 			}
 
 			self::$running = false;
 
 			return $html;
+		}
+
+		/**
+		 * Position of the `</li>` that closes the item starting at `$from`.
+		 *
+		 * Product cards can hold their own lists (ratings, specs), so the first
+		 * `</li>` after the opening tag is not always the card's. Counting the
+		 * nesting keeps the swatches at the end of the card instead of inside
+		 * one of those inner lists.
+		 *
+		 * @param string $html Rendered list.
+		 * @param int    $from Offset just after the item's opening tag.
+		 * @return int|false
+		 */
+		private static function item_end(string $html, int $from)
+		{
+			$depth = 1;
+			$pos   = $from;
+
+			while (true) {
+				$open  = preg_match('#<li\b#i', $html, $m, PREG_OFFSET_CAPTURE, $pos) ? (int) $m[0][1] : false;
+				$close = stripos($html, '</li>', $pos);
+
+				if (false === $close) {
+					return false;
+				}
+
+				if (false !== $open && $open < $close) {
+					$depth++;
+					$pos = $open + 3;
+					continue;
+				}
+
+				$depth--;
+
+				if (0 === $depth) {
+					return $close;
+				}
+
+				$pos = $close + 5;
+			}
 		}
 	}
 }

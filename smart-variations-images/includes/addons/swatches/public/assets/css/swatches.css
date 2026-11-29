@@ -785,3 +785,75 @@ table.variations tr.svi-row-swatches > th.label,
 table.variations tr.svi-row-swatches > td.label {
 	vertical-align: top;
 }
+
+/* Radio is always a vertical list of native-looking radios, so a two-column
+   label/value row only squeezes it into the right-hand cell: 76 values ended up
+   in a 156px column pushed away from the label. Give the label its own line and
+   the full width underneath, and let the list run down from there. Scoped to
+   radio; the chip types keep the label/value row. Themes that make the label
+   cell wide (Divi gives it 59%) are overridden here on purpose. */
+table.variations tr.svi-row-swatches:has(.svi-swatches-wrapper[data-type="radio"]) {
+	display: block;
+}
+
+table.variations tr.svi-row-swatches:has(.svi-swatches-wrapper[data-type="radio"]) > th.label,
+table.variations tr.svi-row-swatches:has(.svi-swatches-wrapper[data-type="radio"]) > td.label,
+table.variations tr.svi-row-swatches:has(.svi-swatches-wrapper[data-type="radio"]) > td.value {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	padding-left: 0;
+	padding-right: 0;
+}
+
+table.variations tr.svi-row-swatches:has(.svi-swatches-wrapper[data-type="radio"]) > th.label,
+table.variations tr.svi-row-swatches:has(.svi-swatches-wrapper[data-type="radio"]) > td.label {
+	padding-bottom: 4px;
+}
+
+/* Card action: the "View product" link that carries the picked value.
+   Themes style `.button` as a full-width primary CTA (Divi goes as far as a
+   20px font with its own border), so the link read as a duplicate of the
+   theme's card button and sat at a different size and alignment in every
+   theme. It is a compact secondary action now, on its own row, aligned with
+   the swatches above it. The !important flags only fight theme button rules;
+   `display` is left to the hidden/visible pair above. */
+.svi-catalog-action {
+    display: flex;
+    flex: 0 0 100%;
+    justify-content: var(--svi-catalog-align, flex-start);
+    margin: 6px 0 0;
+}
+
+.svi-catalog-swatches .svi-catalog-action .svi-catalog-add-to-cart {
+    align-self: auto;
+    box-sizing: border-box;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 5px 12px !important;
+    border: 1px solid currentColor !important;
+    border-radius: 4px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    line-height: 1.4 !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+    text-decoration: none !important;
+    opacity: .85;
+}
+
+.svi-catalog-swatches .svi-catalog-action .svi-catalog-add-to-cart.visible {
+    display: inline-block !important;
+}
+
+.svi-catalog-swatches .svi-catalog-action .svi-catalog-add-to-cart:hover,
+.svi-catalog-swatches .svi-catalog-action .svi-catalog-add-to-cart:focus-visible {
+    opacity: 1;
+    text-decoration: none !important;
+}

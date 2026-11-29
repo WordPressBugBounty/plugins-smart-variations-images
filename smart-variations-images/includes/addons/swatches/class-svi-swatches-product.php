@@ -58,7 +58,7 @@ if (!class_exists('SVI_Swatches_Product')) {
 			$tabs['svi_swatches'] = [
 				'label' => __('SVI Swatches', 'smart-variations-images'),
 				'target' => 'svi_swatches_product_data',
-				'class' => ['show_if_variable'],
+				'class' => ['show_if_variable', 'svi_tab'],
 				'priority' => 62,
 			];
 
@@ -261,7 +261,7 @@ if (!class_exists('SVI_Swatches_Product')) {
 			echo '<div id="svi_swatches_product_data" class="panel woocommerce_options_panel">';
 
 			if (!$product instanceof WC_Product) {
-				echo '<p>' . esc_html__('Save the product to configure swatches.', 'smart-variations-images') . '</p></div>';
+				echo '<p class="svi-panel-note">' . esc_html__('Save the product to configure swatches.', 'smart-variations-images') . '</p></div>';
 
 				return;
 			}
@@ -269,20 +269,20 @@ if (!class_exists('SVI_Swatches_Product')) {
 			$rows = self::get_attribute_rows($product);
 
 			if (empty($rows)) {
-				echo '<p>' . esc_html__('Add variation attributes to configure per-product swatches.', 'smart-variations-images') . '</p></div>';
+				echo '<p class="svi-panel-note">' . esc_html__('Add variation attributes to configure per-product swatches.', 'smart-variations-images') . '</p></div>';
 
 				return;
 			}
 
 			wp_nonce_field('svi_swatch_overrides', 'svi_swatch_overrides_nonce');
 
-			echo '<p class="form-field">'
-				. '<strong>' . esc_html__('Per-product overrides', 'smart-variations-images') . '</strong><br>'
-				. '<span class="description">'
+			echo '<div class="svi-panel-intro">'
+				. '<h3>' . esc_html__('Per-product overrides', 'smart-variations-images') . '</h3>'
+				. '<p class="description">'
 				. esc_html__('Leave a field empty to inherit the global value. Overrides only apply to this product.', 'smart-variations-images')
 				. '<br>'
 				. esc_html__('Up to four colors: two split the swatch in half, three or four become stripes.', 'smart-variations-images')
-				. '</span></p>';
+				. '</p></div>';
 
 			$types = [
 				'' => __('Inherit global type', 'smart-variations-images'),
@@ -300,7 +300,9 @@ if (!class_exists('SVI_Swatches_Product')) {
 				);
 
 				printf(
-					'<p class="form-field"><label>%s</label><select name="svi_swatch_type[%s]">',
+					'<p class="svi-swatch-type-row"><label for="svi-swatch-type-%1$s">%2$s</label>'
+					. '<select id="svi-swatch-type-%1$s" name="svi_swatch_type[%3$s]">',
+					esc_attr(sanitize_html_class($row['key'])),
 					esc_html__('Swatch type', 'smart-variations-images'),
 					esc_attr($row['key'])
 				);
@@ -474,11 +476,14 @@ if (!class_exists('SVI_Swatches_Product')) {
 
 			wp_enqueue_media();
 			wp_enqueue_style('wp-color-picker');
+
+			$swatches_css = __DIR__ . '/public/assets/css/swatches-admin' . SMART_SCRIPT_DEBUG . '.css';
+
 			wp_enqueue_style(
 				'svi-swatches-admin',
 				plugin_dir_url(__FILE__) . 'public/assets/css/swatches-admin' . SMART_SCRIPT_DEBUG . '.css',
 				[],
-				'1.3.6'
+				file_exists($swatches_css) ? (string) filemtime($swatches_css) : '1.3.8'
 			);
 			wp_enqueue_script(
 				'svi-swatches-product-admin',

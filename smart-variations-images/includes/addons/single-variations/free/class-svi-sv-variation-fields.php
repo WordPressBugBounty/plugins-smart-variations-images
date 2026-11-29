@@ -188,6 +188,72 @@ if (!class_exists('SVI_SV_Variation_Fields')) {
 		}
 
 		/**
+		 * Contexts a new card should be shown in, read from the module settings.
+		 *
+		 * @return string Comma separated tokens.
+		 */
+		public static function default_tokens(): string
+		{
+			$tokens = array();
+
+			if (SVI_SV_Settings::in_shop() || SVI_SV_Settings::in_tax()) {
+				$tokens[] = SVI_SV_Query::TOKEN_CATALOG;
+				$tokens[] = SVI_SV_Query::TOKEN_FILTER;
+			}
+
+			if (SVI_SV_Settings::in_search()) {
+				$tokens[] = SVI_SV_Query::TOKEN_SEARCH;
+			}
+
+			$tokens = self::clean_tokens(implode(',', $tokens));
+
+			// With the module off there is no context yet: fall back to the free
+			// set so the cards are ready once the merchant turns the module on.
+			return '' === $tokens ? self::FREE_TOKENS : $tokens;
+		}
+
+		/**
+		 * Opt in every variation of a product that has no context yet.
+		 *
+		 * @param int    $product_id Product ID.
+		 * @param string $tokens     Contexts to apply.
+		 * @return int Variations updated.
+		 */
+		public static function enable_missing_tokens(int $product_id, string $tokens): int
+		{
+			$tokens = self::clean_tokens($tokens);
+
+			if ('' === $tokens) {
+				return 0;
+			}
+
+			$product = wc_get_product($product_id);
+
+			if (!$product) {
+				return 0;
+			}
+
+			$updated = 0;
+
+			foreach ($product->get_children() as $child_id) {
+				$child_id = (int) $child_id;
+
+				if ('' !== self::get_tokens($child_id)) {
+					continue;
+				}
+
+				update_post_meta($child_id, SVI_SV_Query::META_VISIBLE, $tokens);
+				$updated++;
+			}
+
+			if ($updated > 0) {
+				self::flush_caches($product_id);
+			}
+
+			return $updated;
+		}
+
+		/**
 		 * Normalise a token list to the three known contexts.
 		 *
 		 * @param string $tokens Raw value.

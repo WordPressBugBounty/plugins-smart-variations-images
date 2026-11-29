@@ -176,16 +176,105 @@ div#svigallery .inside .svipro-product_images_container ul ul.actions {
     float: right !important;
 }
 
-li.svi_variations_options.show_if_variable>a {
-    background-color: #ffa500;
-    color: #fff;
-    font-size: 13px;
-    font-weight: lighter;
+/*
+ * The SVI tabs (gallery, swatches, variations as products) sit together right
+ * after "Variations". A single accent rail and a very light band mark them as
+ * one group without repainting the tabs, so the labels stay as readable as
+ * WooCommerce's own.
+ */
+#woocommerce-product-data ul.product_data_tabs li.svi_tab {
+    background-color: #fff7e8;
 }
 
-li.svi_variations_options.show_if_variable.active>a {
-    background-color: transparent;
-    color: inherit;
+#woocommerce-product-data ul.product_data_tabs li.svi_tab.active {
+    background-color: #fff;
+}
+
+#woocommerce-product-data ul.product_data_tabs li.svi_tab>a {
+    position: relative;
+}
+
+/* The rail is an ::after so it never replaces the tab icon WooCommerce prints
+ * with ::before. */
+#woocommerce-product-data ul.product_data_tabs li.svi_tab>a::after {
+    background-color: #ffa500;
+    border-radius: 2px;
+    bottom: 6px;
+    content: "";
+    left: 2px;
+    opacity: .55;
+    position: absolute;
+    top: 6px;
+    transition: opacity .15s ease;
+    width: 3px;
+}
+
+/* Their own icons, instead of the generic wrench WooCommerce gives unknown tabs. */
+#woocommerce-product-data ul.product_data_tabs li.svi_variations_options>a::before {
+    content: "\f161";
+}
+
+#woocommerce-product-data ul.product_data_tabs li.svi_swatches_options>a::before {
+    content: "\f131";
+}
+
+#woocommerce-product-data ul.product_data_tabs li.svi_single_variations_options>a::before {
+    content: "\f312";
+}
+
+#woocommerce-product-data ul.product_data_tabs li.svi_tab>a:hover,
+#woocommerce-product-data ul.product_data_tabs li.svi_tab>a:focus {
+    background-color: #fff4e0;
+}
+
+#woocommerce-product-data ul.product_data_tabs li.svi_tab>a:hover::after,
+#woocommerce-product-data ul.product_data_tabs li.svi_tab>a:focus::after,
+#woocommerce-product-data ul.product_data_tabs li.svi_tab.active>a::after {
+    opacity: 1;
+}
+
+#woocommerce-product-data ul.product_data_tabs li.svi_tab.active>a {
+    font-weight: 600;
+}
+
+/* Narrow screens: WooCommerce collapses the tabs to icons only, so the rail
+ * would sit on top of the icon. */
+@media only screen and (max-width: 900px) {
+    #woocommerce-product-data ul.product_data_tabs li.svi_tab>a {
+        padding-left: 10px;
+    }
+
+    #woocommerce-product-data ul.product_data_tabs li.svi_tab>a::after {
+        display: none;
+    }
+}
+
+/* Shared scaffolding for SVI product panels (swatches, variations as products). */
+.woocommerce_options_panel .svi-panel-intro {
+    padding: 14px 12px 8px;
+}
+
+.woocommerce_options_panel .svi-panel-intro h3 {
+    color: #1d2327;
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 0 0 4px;
+}
+
+.woocommerce_options_panel .svi-panel-intro .description {
+    clear: none;
+    display: block;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 78ch;
+}
+
+.woocommerce_options_panel .svi-panel-note {
+    color: #50575e;
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 14px 12px;
 }
 
 form#woosvi_license a {

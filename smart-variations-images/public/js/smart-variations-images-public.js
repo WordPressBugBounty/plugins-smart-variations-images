@@ -6165,7 +6165,8 @@
               );
           }
           if ("variation_swap" in wcsvi.options) {
-            if (this.boolEval(wcsvi.options.variation_swap))
+            const keepThumbnailsSync = this.$root.$children[0] && this.$root.$children[0].sviKeepThumbnailsSync;
+            if (this.boolEval(wcsvi.options.variation_swap) && !keepThumbnailsSync)
               this.ThumbClickSwap(item);
           }
         } else {
@@ -6205,7 +6206,7 @@
     _sfc_staticRenderFns$4,
     false,
     null,
-    "cf8e62b4"
+    "602f5065"
   );
   const thumbnailsComponent = __component__$4.exports;
   const _sfc_main$3 = {
@@ -6872,8 +6873,11 @@
         click: (swiper) => {
           this.runOpacity(swiper);
           if ("variation_swap" in wcsvi.options && this.boolEval(wcsvi.options.variation_swap)) {
-            let $item = this.slides[this.galleryTop.realIndex];
-            this.ThumbClickSwap($item);
+            const root = this.$root && this.$root.$children ? this.$root.$children[0] : null;
+            if (!root || !root.sviKeepThumbnailsSync) {
+              let $item = this.slides[this.galleryTop.realIndex];
+              this.ThumbClickSwap($item);
+            }
           }
         }
       }
@@ -7355,13 +7359,20 @@
       list = this.list;
     if (!list || $imgs.length < 1)
       return;
+    let root = _this.$root && _this.$root.$children ? _this.$root.$children[0] : null;
     $jq.each(list, (i, v2) => {
       $jq.each($imgs, (i2, v22) => {
         if ("id" in v22 && v2.id == v22.id) {
-          if ($isSlider)
+          if ($isSlider) {
             _this.galleryTop.slideTo(i);
-          else
-            $jq(_this.$el).find("[data-sviid='" + v2.id + "']").click();
+          } else {
+            if (root) root.sviKeepThumbnailsSync = true;
+            try {
+              $jq(_this.$el).find("[data-sviid='" + v2.id + "']").click();
+            } finally {
+              if (root) root.sviKeepThumbnailsSync = false;
+            }
+          }
         }
       });
     });

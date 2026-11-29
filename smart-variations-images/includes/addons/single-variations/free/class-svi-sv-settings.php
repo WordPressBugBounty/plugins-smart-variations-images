@@ -34,6 +34,7 @@ if (!class_exists('SVI_SV_Settings')) {
 			'svi_sv_in_shop',
 			'svi_sv_in_tax',
 			'svi_sv_in_search',
+			'svi_sv_group_attribute',
 			'svi_sv_delete_data',
 		);
 
