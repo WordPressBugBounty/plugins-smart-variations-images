@@ -268,6 +268,17 @@ function wpsfsvi_svi_options_tab_main_variations() {
                 'value' => array('1'),
             )),
             'default'  => false,
+        ), array(
+            'id'       => 'copy_link',
+            'type'     => 'toggle',
+            'title'    => __( 'Show "Copy link to this variation"', 'smart-variations-images' ),
+            'subtitle' => __( 'Off by default', 'smart-variations-images' ),
+            'desc'     => __( 'Adds a small button under the variations that copies the product URL preselected for the current variation, so a shopper can send that exact colour to someone. Off by default: turn it on where sharing a specific variation helps.', 'smart-variations-images' ),
+            'show_if'  => array(array(
+                'field' => 'main_section_global_default',
+                'value' => array('1'),
+            )),
+            'default'  => false,
         )),
     );
 }

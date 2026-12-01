@@ -29,6 +29,52 @@ if (!class_exists('SVI_Copy_Variation_Link')) {
 		}
 
 		/**
+		 * Nothing is printed or loaded unless the shop asked for the button.
+		 *
+		 * The setting lives in Global → Variation Select Options and is off by
+		 * default: the button was printed on every product page before it became
+		 * optional, which shops reported as unexpected.
+		 *
+		 * The svi_copy_variation_link_enabled filter stays as the last word, so a
+		 * snippet that forces the button on keeps working.
+		 *
+		 * @return bool
+		 */
+		public static function is_enabled(): bool
+		{
+			$enabled = false;
+
+			foreach (array('woosvi_options_settings', 'woosvi_options') as $option_name) {
+				$stored = get_option($option_name, array());
+				$stored = is_object($stored) ? get_object_vars($stored) : (array) $stored;
+
+				if (array_key_exists('main_section_variations_copy_link', $stored)) {
+					$value   = $stored['main_section_variations_copy_link'];
+					$enabled = is_bool($value)
+						? $value
+						: in_array(strtolower((string) $value), array('1', 'yes', 'on', 'true'), true);
+					break;
+				}
+
+				$suffix = '_copy_link';
+
+				foreach ($stored as $name => $value) {
+					if (substr((string) $name, -strlen($suffix)) === $suffix) {
+						$enabled = in_array(strtolower((string) $value), array('1', 'yes', 'on', 'true'), true);
+						break 2;
+					}
+				}
+			}
+
+			/**
+			 * Filters whether the copy button is printed on this product page.
+			 *
+			 * @param bool $enabled Default: the "Show Copy link to this variation" setting.
+			 */
+			return (bool) apply_filters('svi_copy_variation_link_enabled', $enabled);
+		}
+
+		/**
 		 * Load the assets on single product pages only.
 		 */
 		public static function enqueue(): void
@@ -37,12 +83,7 @@ if (!class_exists('SVI_Copy_Variation_Link')) {
 				return;
 			}
 
-			/**
-			 * Filters whether the copy button is printed on this product page.
-			 *
-			 * @param bool $enabled Default true.
-			 */
-			if (!apply_filters('svi_copy_variation_link_enabled', true)) {
+			if (!self::is_enabled()) {
 				return;
 			}
 
@@ -80,12 +121,7 @@ if (!class_exists('SVI_Copy_Variation_Link')) {
 		 */
 		public static function render(): void
 		{
-			/**
-			 * Filters whether the copy button is printed on this product page.
-			 *
-			 * @param bool $enabled Default true.
-			 */
-			if (!apply_filters('svi_copy_variation_link_enabled', true)) {
+			if (!self::is_enabled()) {
 				return;
 			}
 

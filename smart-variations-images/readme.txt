@@ -5,7 +5,7 @@ Requires at least: 6.0
 Tested up to: 7.2
 WC requires at least: 8.2
 WC tested up to: 11.3.0
-Stable tag: 5.3.18
+Stable tag: 5.3.19
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -247,6 +247,9 @@ After a minor or major update (5.3 to 5.4, for example), each user sees one dism
 8. The Swatches settings tab. Shape, size, border and colors come first; tooltips, out-of-stock behavior, catalog and filter options follow on the same tab.
 
 == Changelog ==
+
+= 5.3.19 =
+* New: "Copy link to this variation" is a setting now, off by default. Global -> Variation Select Options -> Show "Copy link to this variation". The button was printed on every product page since 5.3.9 with no way to turn it off; it now prints only where it is switched on, and neither its CSS nor its script loads when it is off. The svi_copy_variation_link_enabled filter still overrides the setting for snippets that force the button on.
 
 = 5.3.18 =
 * Fix: with "Trigger on Thumbnail click" and "Keep visible" both on, picking a colour worked twice and then stopped - the selection jumped back to the previous colour and stayed there until the page was reloaded, and clearing the attribute did not help. Keeping the thumbnails in sync clicks a thumbnail on your behalf, and that click was read as a shopper choice, so the two settings undid each other. Our own clicks no longer change the variation; real thumbnail clicks still do.
